@@ -41,6 +41,9 @@ public final class MovesetWidget extends AbstractContainerWidget {
     private static final int CARD_STEP = 83;
     private static final int TILE_WIDTH = 54;
     private static final int TILE_HEIGHT = 23;
+    private static final int MOVE_NAME_WIDTH = TILE_WIDTH - 6;
+    private static final float MOVE_NAME_SCALE = 0.8f;
+    private static final float MIN_MOVE_NAME_SCALE = 0.66f;
     private static final int SCROLLBAR_X = 125;
     private static final int THUMB_HEIGHT = VIEW_HEIGHT * VIEW_HEIGHT / (CARD_STEP * 3 + CARD_HEIGHT);
     private static final int MAX_SCROLL = CARD_STEP * 3 + CARD_HEIGHT - VIEW_HEIGHT;
@@ -304,23 +307,42 @@ public final class MovesetWidget extends AbstractContainerWidget {
 
     private void drawMoveName(GuiGraphics graphics, Component name, int x, int y) {
         Font font = minecraft.font;
-        float scale = 0.8f;
-        List<FormattedCharSequence> lines = font.split(name, (int) ((TILE_WIDTH - 6) / scale));
-        while (lines.size() > 2 && scale > 0.65f) {
-            scale -= 0.05f;
-            lines = font.split(name, (int) ((TILE_WIDTH - 6) / scale));
+        String title = name.getString();
+        String firstLine = title;
+        String secondLine = "";
+        int longestLine = font.width(title);
+        if (longestLine * MOVE_NAME_SCALE > MOVE_NAME_WIDTH) {
+            // Only consider word boundaries and choose the split with the most room for both lines.
+            for (int index = 1; index < title.length() - 1; index++) {
+                if (!Character.isWhitespace(title.charAt(index))) continue;
+                String first = title.substring(0, index).stripTrailing();
+                String second = title.substring(index + 1).stripLeading();
+                if (first.isEmpty() || second.isEmpty()) continue;
+                int width = Math.max(font.width(first), font.width(second));
+                if (width < longestLine) {
+                    firstLine = first;
+                    secondLine = second;
+                    longestLine = width;
+                }
+            }
         }
-        if (lines.size() > 2) {
-            drawLine(graphics, name, x, y + 2, TILE_WIDTH - 6, TEXT, scale, false);
-            return;
-        }
+        float scale = longestLine == 0 ? MOVE_NAME_SCALE
+                : Mth.clamp((float) MOVE_NAME_WIDTH / longestLine, MIN_MOVE_NAME_SCALE, MOVE_NAME_SCALE);
+        int availableWidth = (int) (MOVE_NAME_WIDTH / scale + 0.001f);
         graphics.pose().pushPose();
-        graphics.pose().translate(x, lines.size() == 1 ? y + 2 : y - 1, 0);
+        graphics.pose().translate(x, secondLine.isEmpty() ? y + 2 : y - 1, 0);
         graphics.pose().scale(scale, scale, 1);
-        for (int index = 0; index < lines.size(); index++) {
-            graphics.drawString(font, lines.get(index), 0, index * 8, TEXT, true);
+        graphics.drawString(font, fitMoveNameLine(font, firstLine, availableWidth), 0, 0, TEXT, true);
+        if (!secondLine.isEmpty()) {
+            graphics.drawString(font, fitMoveNameLine(font, secondLine, availableWidth), 0, 8, TEXT, true);
         }
         graphics.pose().popPose();
+    }
+
+    private static String fitMoveNameLine(Font font, String line, int width) {
+        if (font.width(line) <= width) return line;
+        String ellipsis = "…";
+        return font.plainSubstrByWidth(line, width - font.width(ellipsis)).stripTrailing() + ellipsis;
     }
 
     private void moveTooltip(MoveTemplate move, Component state, boolean learned) {
