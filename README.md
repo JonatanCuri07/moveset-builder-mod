@@ -1,11 +1,11 @@
 # Moveset Builder para Cobblemon
 
-Abre el resumen de un Pokémon de tu equipo y pulsa la quinta pestaña, **Movesets**. Elige un objetivo para ver hasta cuatro movimientos de la forma actual del Pokémon. Puedes cambiar de Pokémon en el panel **Equipo**.
+Abre el resumen de un Pokémon de tu equipo y pulsa la quinta pestaña, **Movesets**. Las tarjetas de **Ataque**, **Defensa**, **Apoyo** y **Captura** muestran hasta cuatro movimientos de la forma actual en una cuadrícula de dos por dos. Usa la rueda del ratón o arrastra la barra lateral para recorrerlas. Puedes cambiar de Pokémon en el panel **Equipo**.
 
 - **Recomendados** combina los movimientos de nivel, MT, evolución, huevo, tutor y los que el Pokémon ya conoce.
 - **Por nivel** usa únicamente el learnset por nivel de la forma actual. Incluye niveles futuros y muestra el nivel de aprendizaje al pasar el cursor.
 
-La pestaña empieza con un rol adecuado a la especie. Si eliges un rol poco habitual, verás una advertencia junto al set y podrás seguir consultando o equipando sus movimientos. Hay estrategias específicas para especies como Charmander, Maushold, Blissey y Amoonguss. Para el resto, el mod estima qué roles encajan según sus estadísticas base, su habilidad y sus movimientos. Las propuestas se ajustan al learnset cargado en Cobblemon.
+Arriba aparece el rol principal de la especie. Las tarjetas de roles poco habituales llevan un aviso y sus movimientos siguen disponibles. Hay estrategias específicas para especies como Charmander, Maushold, Blissey y Amoonguss. Para el resto, el mod estima qué roles encajan según sus estadísticas base, su habilidad y sus movimientos. Las propuestas se ajustan al learnset cargado en Cobblemon.
 
 | Objetivo | Qué prioriza |
 | --- | --- |
@@ -14,9 +14,9 @@ La pestaña empieza con un rol adecuado a la especie. Si eliges un rol poco habi
 | Apoyo | Ayuda al equipo, efectos de campo y control de estado. |
 | Captura | Movimientos que dejan 1 PS, recortan PS, duermen o paralizan. |
 
-**Activo** significa que el movimiento está equipado. **Listo** significa que Cobblemon ya lo guarda para ese Pokémon. **Info** indica que aún debe aprenderlo. Pasa el cursor por una fila para consultar su descripción y, cuando esté disponible, el método de aprendizaje.
+**Activo** significa que el movimiento está equipado. **Listo** significa que Cobblemon ya lo guarda para ese Pokémon. **Info** indica que aún debe aprenderlo. Pasa el cursor por un movimiento para consultar su descripción y, cuando esté disponible, el método de aprendizaje.
 
-**Aplicar conocidos** equipa los movimientos recomendados que aparecen como **Listo**. Pasa el cursor por el botón para ver qué movimientos entrarán y cuáles se guardarán en la reserva. Los movimientos marcados como **Info** se quedan como referencia.
+**Aplicar conocidos** equipa los movimientos que aparecen como **Listo** en esa tarjeta. Pasa el cursor por el botón para ver qué movimientos entrarán y cuáles se guardarán en la reserva. Los movimientos marcados como **Info** se quedan como referencia.
 
 ## Instalar
 
