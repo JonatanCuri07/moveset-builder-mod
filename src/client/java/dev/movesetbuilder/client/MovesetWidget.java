@@ -6,6 +6,7 @@ import com.cobblemon.mod.common.pokemon.Pokemon;
 import dev.movesetbuilder.MovesetBuilder;
 import dev.movesetbuilder.Recommendations;
 import dev.movesetbuilder.Recommendations.Change;
+import dev.movesetbuilder.Recommendations.Mode;
 import dev.movesetbuilder.Recommendations.Role;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -37,36 +38,48 @@ public final class MovesetWidget extends AbstractContainerWidget {
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Pokemon pokemon;
     private final boolean editable;
-    private final Consumer<Role> rememberRole;
+    private final Set<Role> typicalRoles;
     private final List<Button> controls = new ArrayList<>();
     private final Button apply;
     private Role role;
+    private Mode mode;
     private Set<MoveTemplate> known = Set.of();
     private List<MoveTemplate> activeMoves = List.of();
     private List<MoveTemplate> recommendations = List.of();
     private List<Change> changes = List.of();
     private boolean initialized;
 
-    public MovesetWidget(int x, int y, Pokemon pokemon, boolean editable, Role role, Consumer<Role> rememberRole) {
+    public MovesetWidget(int x, int y, Pokemon pokemon, boolean editable, Role role, Consumer<Role> rememberRole,
+                         Mode mode, Consumer<Mode> rememberMode) {
         super(x, y, WIDTH, HEIGHT, label("title"));
         this.pokemon = pokemon;
         this.editable = editable;
-        this.role = role;
-        this.rememberRole = rememberRole;
+        this.typicalRoles = Recommendations.typicalRoles(pokemon);
+        this.role = role == null ? Recommendations.defaultRole(pokemon, typicalRoles) : role;
+        this.mode = mode;
+        for (Mode option : Mode.values()) {
+            boolean recommended = option == Mode.RECOMMENDED;
+            controls.add(new PanelButton(x + (recommended ? 5 : 82), y + 17, recommended ? 75 : 47, 13,
+                    Component.translatable(option.key()), () -> this.mode == option, button -> {
+                        this.mode = option;
+                        rememberMode.accept(option);
+                        refresh();
+                    }));
+        }
         for (Role option : Role.values()) {
             int column = option.ordinal() % 2;
             int row = option.ordinal() / 2;
-            controls.add(new PanelButton(x + 5 + 63 * column, y + 18 + 15 * row, 61, 13,
+            controls.add(new PanelButton(x + 5 + 63 * column, y + 32 + 14 * row, 61, 13,
                     Component.translatable(option.key()), () -> this.role == option, button -> {
                         this.role = option;
-                        this.rememberRole.accept(option);
+                        rememberRole.accept(option);
                         refresh();
                     }));
         }
         apply = new PanelButton(x + 5, y + 129, 124, 14, label("apply"), () -> false,
                 button -> {
                     if (canApply() && !changes.isEmpty()) {
-                        ClientPlayNetworking.send(new MovesetBuilder.Apply(pokemon.getUuid(), this.role));
+                        ClientPlayNetworking.send(new MovesetBuilder.Apply(pokemon.getUuid(), this.role, this.mode));
                     }
                 });
         controls.add(apply);
@@ -100,7 +113,7 @@ public final class MovesetWidget extends AbstractContainerWidget {
     }
 
     private void refresh() {
-        recommendations = Recommendations.recommend(pokemon, role);
+        recommendations = Recommendations.recommend(pokemon, role, mode);
         changes = Recommendations.plan(pokemon, recommendations);
     }
 
@@ -119,27 +132,28 @@ public final class MovesetWidget extends AbstractContainerWidget {
         graphics.fill(x + 4, y + 4, x + WIDTH - 4, y + 15, 0xff262829);
         graphics.fill(x + 4, y + 4, x + 6, y + 15, READY);
         draw(graphics, label("title"), x + 9, y + 5, 113, TEXT);
+        renderRoleNotice(graphics, mouseX, mouseY);
 
         if (recommendations.isEmpty()) {
             Component empty = label(role == Role.CAPTURE ? "empty.capture" : "empty.moves");
-            graphics.drawWordWrap(minecraft.font, empty, x + 9, y + 62, 114, FADED);
+            graphics.drawWordWrap(minecraft.font, empty, x + 9, y + 79, 114, FADED);
         }
         for (int slot = 0; slot < recommendations.size(); slot++) {
-            int top = y + 51 + slot * 17;
-            graphics.fill(x + 5, top, x + 129, top + 15, 0xff282a2b);
+            int top = y + 73 + slot * 13;
+            graphics.fill(x + 5, top, x + 129, top + 12, 0xff282a2b);
             MoveTemplate move = recommendations.get(slot);
             boolean equipped = activeMoves.contains(move);
             boolean learned = known.contains(move);
             Component state = label(equipped ? "active" : learned ? "ready" : "info");
             int stateWidth = minecraft.font.width(state);
-            boolean hovered = mouseX >= x + 5 && mouseX < x + 129 && mouseY >= top && mouseY < top + 15;
+            boolean hovered = mouseX >= x + 5 && mouseX < x + 129 && mouseY >= top && mouseY < top + 12;
             if (hovered) {
-                graphics.fill(x + 5, top, x + 129, top + 15, 0xff464a4b);
+                graphics.fill(x + 5, top, x + 129, top + 12, 0xff464a4b);
                 moveTooltip(move, state, learned);
             }
-            graphics.fill(x + 5, top, x + 8, top + 15, 0xff000000 | move.getElementalType().getPrimaryColor());
-            draw(graphics, move.getDisplayName(), x + 12, top + 4, 110 - stateWidth, learned ? TEXT : FADED);
-            graphics.drawString(minecraft.font, state, x + 126 - stateWidth, top + 4,
+            graphics.fill(x + 5, top, x + 8, top + 12, 0xff000000 | move.getElementalType().getPrimaryColor());
+            draw(graphics, move.getDisplayName(), x + 12, top + 2, 110 - stateWidth, learned ? TEXT : FADED);
+            graphics.drawString(minecraft.font, state, x + 126 - stateWidth, top + 2,
                     equipped ? FADED : learned ? READY : INFO, false);
         }
 
@@ -156,6 +170,25 @@ public final class MovesetWidget extends AbstractContainerWidget {
         }
     }
 
+    private void renderRoleNotice(GuiGraphics graphics, int mouseX, int mouseY) {
+        boolean uncommon = role != Role.CAPTURE && !typicalRoles.contains(role);
+        boolean limitedCapture = role == Role.CAPTURE && recommendations.isEmpty();
+        Component notice = label(uncommon ? "role.uncommon" : limitedCapture ? "role.limited_capture"
+                : role == Role.CAPTURE ? "role.capture_tools" : "role.good_fit");
+        int x = getX();
+        int y = getY() + 61;
+        graphics.fill(x + 5, y, x + 129, y + 10, uncommon || limitedCapture ? 0xff4a4030 : 0xff2e352a);
+        draw(graphics, notice, x + 9, y + 1, 116, uncommon || limitedCapture ? INFO : READY);
+        if (role != Role.CAPTURE && mouseX >= x + 5 && mouseX < x + 129 && mouseY >= y && mouseY < y + 10) {
+            MutableComponent roles = Component.empty();
+            for (Role typical : typicalRoles) {
+                if (!roles.getSiblings().isEmpty()) roles.append(Component.literal(", "));
+                roles.append(Component.translatable(typical.key()));
+            }
+            tooltip(List.of(label("role.suggested", roles)));
+        }
+    }
+
     private void moveTooltip(MoveTemplate move, Component state, boolean learned) {
         List<Component> lines = new ArrayList<>();
         lines.add(move.getDisplayName());
@@ -163,7 +196,10 @@ public final class MovesetWidget extends AbstractContainerWidget {
                 move.getPower() > 0 ? Integer.toString((int) move.getPower()) : "–", move.getPp())
                 .withStyle(ChatFormatting.GRAY));
         lines.add(move.getDescription());
-        lines.add(learned ? state : Recommendations.source(pokemon, move).copy().withStyle(ChatFormatting.GOLD));
+        if (learned) lines.add(state);
+        if (!learned || mode == Mode.LEVEL_UP) {
+            lines.add(Recommendations.source(pokemon, move).copy().withStyle(ChatFormatting.GOLD));
+        }
         tooltip(lines);
     }
 

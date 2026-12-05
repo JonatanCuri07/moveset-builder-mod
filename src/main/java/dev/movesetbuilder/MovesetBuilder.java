@@ -35,7 +35,7 @@ public final class MovesetBuilder implements ModInitializer {
         }
         for (Pokemon pokemon : Cobblemon.INSTANCE.getStorage().getParty(player)) {
             if (pokemon != null && pokemon.getUuid().equals(request.pokemon())) {
-                for (Recommendations.Change change : Recommendations.plan(pokemon, request.role())) {
+                for (Recommendations.Change change : Recommendations.plan(pokemon, request.role(), request.mode())) {
                     pokemon.exchangeMove(change.outgoing(), change.incoming());
                 }
                 return;
@@ -43,14 +43,16 @@ public final class MovesetBuilder implements ModInitializer {
         }
     }
 
-    public record Apply(UUID pokemon, Recommendations.Role role) implements CustomPacketPayload {
-        public static final Type<Apply> TYPE = new Type<>(id("apply"));
+    public record Apply(UUID pokemon, Recommendations.Role role, Recommendations.Mode mode) implements CustomPacketPayload {
+        public static final Type<Apply> TYPE = new Type<>(id("apply_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Apply> CODEC = StreamCodec.of(
                 (buf, packet) -> {
                     UUIDUtil.STREAM_CODEC.encode(buf, packet.pokemon());
                     buf.writeEnum(packet.role());
+                    buf.writeEnum(packet.mode());
                 },
-                buf -> new Apply(UUIDUtil.STREAM_CODEC.decode(buf), buf.readEnum(Recommendations.Role.class))
+                buf -> new Apply(UUIDUtil.STREAM_CODEC.decode(buf), buf.readEnum(Recommendations.Role.class),
+                        buf.readEnum(Recommendations.Mode.class))
         );
 
         @Override

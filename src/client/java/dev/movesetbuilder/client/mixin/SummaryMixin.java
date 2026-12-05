@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.client.gui.summary.Summary;
 import com.cobblemon.mod.common.client.gui.summary.widgets.screens.SummaryTab;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import dev.movesetbuilder.MovesetBuilder;
+import dev.movesetbuilder.Recommendations.Mode;
 import dev.movesetbuilder.Recommendations.Role;
 import dev.movesetbuilder.client.MovesetWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -29,7 +30,8 @@ abstract class SummaryMixin extends Screen {
     @Shadow(remap = false) @Final private boolean editable;
     @Shadow(remap = false) private Pokemon selectedPokemon;
     @Shadow(remap = false) private AbstractWidget mainScreen;
-    @Unique private Role movesetBuilder$role = Role.ATTACK;
+    @Unique private Role movesetBuilder$role;
+    @Unique private Mode movesetBuilder$mode = Mode.RECOMMENDED;
 
     protected SummaryMixin(Component title) {
         super(title);
@@ -63,6 +65,6 @@ abstract class SummaryMixin extends Screen {
         int x = (width - Summary.BASE_WIDTH) / 2 + 77;
         int y = (height - Summary.BASE_HEIGHT) / 2 + 12;
         mainScreen = new MovesetWidget(x, y, selectedPokemon, editable, movesetBuilder$role,
-                role -> movesetBuilder$role = role);
+                role -> movesetBuilder$role = role, movesetBuilder$mode, mode -> movesetBuilder$mode = mode);
     }
 }
