@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "moveset_builder",
+  "version": "${version}",
+  "name": "Moveset Builder for Cobblemon",
+  "description": "Role-based moveset recommendations in the Cobblemon party summary.",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.movesetbuilder.MovesetBuilder"] },
+  "mixins": [{ "config": "moveset_builder.mixins.json", "environment": "client" }],
+  "depends": {
+    "fabricloader": ">=0.17.2",
+    "fabric-api": ">=0.116.6",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "cobblemon": "1.8.4"
+  }
+}

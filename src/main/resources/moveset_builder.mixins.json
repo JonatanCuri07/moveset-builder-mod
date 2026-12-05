@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.movesetbuilder.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "client-moveset_builder-refmap.json",
+  "client": ["SummaryMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

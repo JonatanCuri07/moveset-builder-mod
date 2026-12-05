@@ -1,0 +1,61 @@
+plugins {
+    // Enables Loom to remap Kotlin metadata in Cobblemon for development runs.
+    id 'org.jetbrains.kotlin.jvm' version '2.2.20'
+    id 'fabric-loom' version "${loom_version}"
+}
+
+group = 'dev.movesetbuilder'
+version = project.mod_version
+
+base {
+    archivesName = 'moveset_builder'
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        moveset_builder {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modImplementation "maven.modrinth:cobblemon:${cobblemon_version}"
+
+    // Loom strips Cobblemon's nested jars from the development copy.
+    modImplementation 'net.fabricmc:fabric-language-kotlin:1.13.6+kotlin.2.2.20'
+    runtimeOnly 'org.graalvm.js:js:22.3.0'
+    runtimeOnly 'org.mongodb:mongodb-driver-sync:4.10.2'
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
