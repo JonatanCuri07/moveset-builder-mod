@@ -3,6 +3,6 @@
   "package": "dev.movesetbuilder.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "refmap": "client-moveset_builder-refmap.json",
-  "client": ["SummaryMixin"],
+  "client": ["SummaryMixin", "ScreenTooltipMixin"],
   "injectors": { "defaultRequire": 1 }
 }
